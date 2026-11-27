@@ -8,6 +8,7 @@ const db = client.db("bazardor_db");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
+  secret: process.env.BETTER_AUTH_SECRET || "bazardor_super_secret_key_random_string_123456789",
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   emailAndPassword: {
     enabled: true,
@@ -26,7 +27,9 @@ export const auth = betterAuth({
   trustedOrigins: [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    (origin) => !origin || origin.startsWith("http://192.168.") || origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1") || origin.startsWith("http://10."),
-  ],
+    "https://bazardor-daily.netlify.app",
+    process.env.BETTER_AUTH_URL,
+    (origin) => !origin || origin.endsWith(".netlify.app") || origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1") || origin.startsWith("http://192.168."),
+  ].filter(Boolean),
 });
 
